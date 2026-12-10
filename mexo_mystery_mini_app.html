@@ -49,28 +49,45 @@ zh:{chapter:"第一道门 · 第一章",tagline:"回答五个问题，揭开 MEX
 };
 let lang="en",idx=0,answers=[],selected=-1;
 const $=id=>document.getElementById(id);
-const ADMIN_ID="5400394663", LOCK_MS=30*60*1000, REWARD=3000;
-const userId=String(tg?.initDataUnsafe?.user?.id||"guest");
-const admin=userId===ADMIN_ID;
-const storageKey="mexo_mystery_v2_"+userId;
-function getState(){try{return JSON.parse(localStorage.getItem(storageKey)||"{}")}catch(e){return {}}}
-function saveState(v){try{localStorage.setItem(storageKey,JSON.stringify(v))}catch(e){}}
-function gateStatus(){if(admin)return {ok:true};let st=getState(),now=Date.now();if(st.lockUntil&&now<st.lockUntil)return {ok:false,reason:"lock",left:st.lockUntil-now};if(st.completed)return {ok:false,reason:"done"};return {ok:true}}
-function fmt(ms){let m=Math.ceil(ms/60000);return m+" min"}
+const REWARD=3000;
+let runId="";
+function makeRunId(){return String(Date.now())+"-"+Math.random().toString(36).slice(2,12)}
+function sendToBot(payload){
+  if(!tg || typeof tg.sendData!=="function"){
+    alert(lang==="fa"?"این مأموریت باید از دکمه داخل ربات باز شود تا اتصال فعال باشد.":"Please open this mission using the Mini App button inside the MEXO bot.");
+    return false;
+  }
+  try{tg.sendData(JSON.stringify(payload));return true}catch(e){
+    alert(lang==="fa"?"ارسال اطلاعات به ربات انجام نشد. دوباره از داخل ربات وارد شوید.":"Could not send your result to the bot. Please reopen the Mini App from the bot.");
+    return false;
+  }
+}
 function chooseLang(v){lang=T[v]?v:"en";document.documentElement.lang=lang;document.documentElement.dir=(lang==="fa"||lang==="ar")?"rtl":"ltr";document.getElementById("app").classList.toggle("rtl",lang==="fa"||lang==="ar");document.querySelectorAll("[data-i]").forEach(el=>{let k=el.dataset.i;if(T[lang][k])el.textContent=T[lang][k]});if(!$("quiz").classList.contains("hidden"))renderQ();}
 $("lang").addEventListener("change",e=>chooseLang(e.target.value));
 try{let u=new URL(location.href);let q=u.searchParams.get("lang");let tgLang=tg?.initDataUnsafe?.user?.language_code?.slice(0,2);let initial=q||tgLang||"en";if(T[initial])$("lang").value=initial;chooseLang(initial)}catch(e){chooseLang("en")}
 function openWhitepaper(){const url="https://mexotoken.github.io/mexo-mystery/mexo_whitepaper.html";if(tg)tg.openLink(url);else window.open(url,"_blank")}
 function returnToBot(){const url="https://t.me/mexoairdrop_bot";if(tg?.openTelegramLink)tg.openTelegramLink(url);else if(tg?.openLink)tg.openLink(url);else window.location.href=url;}
-function begin(){const g=gateStatus();if(!g.ok){if(g.reason==="lock")alert(lang==="fa"?"به دلیل پاسخ اشتباه، مأموریت تا "+fmt(g.left)+" دیگر قفل است.":"Mission locked for "+fmt(g.left)+" after an incorrect answer.");else alert(lang==="fa"?"این مأموریت قبلاً تکمیل شده است.":"This mission has already been completed.");return;}
-if(!admin){let st=getState();let pointsRaw=st.total_points??localStorage.getItem("total_points")??localStorage.getItem("totalPoints");let refsRaw=st.successful_referrals??localStorage.getItem("successful_referrals")??localStorage.getItem("successfulReferrals");
-if(pointsRaw===null||refsRaw===null){let p=prompt(lang==="fa"?"موجودی امتیاز فعلی خود را وارد کنید:":"Enter your current points:");if(p===null)return;let r=prompt(lang==="fa"?"تعداد دعوت‌های موفق خود را وارد کنید:":"Enter your successful referrals:");if(r===null)return;pointsRaw=p;refsRaw=r;}
-let points=Number(pointsRaw)||0,refs=Number(refsRaw)||0;if(points<10000||refs<3){alert(lang==="fa"?"شرط ورود برقرار نیست: حداقل ۱۰٬۰۰۰ امتیاز و ۳ دعوت موفق لازم است.":"Entry requirement not met: at least 10,000 points and 3 successful referrals are required.");return;}}
-idx=0;answers=[];$("welcome").classList.add("hidden");$("quiz").classList.remove("hidden");renderQ()}
+function begin(){
+  runId=makeRunId();idx=0;answers=[];
+  $("welcome").classList.add("hidden");$("quiz").classList.remove("hidden");renderQ();
+}
 function renderQ(){let q=T[lang].q[idx];$("stepLabel").textContent=`${T[lang].challenge} ${String(idx+1).padStart(2,"0")} ${T[lang].of} 05`;$("percent").textContent=`${(idx+1)*20}%`;$("fill").style.width=`${(idx+1)*20}%`;$("question").textContent=q[0];$("answers").innerHTML="";selected=-1;$("next").disabled=true;$("feedback").textContent=T[lang].select;q.slice(1).forEach((a,i)=>{let b=document.createElement("button");b.className="answer";b.innerHTML=`<span class="letter">${"ABCD"[i]}</span><span></span>`;b.querySelector("span:last-child").textContent=a;b.onclick=()=>{document.querySelectorAll(".answer").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");selected=i;$("next").disabled=false;$("feedback").textContent=T[lang].correct};$("answers").appendChild(b)})}
 // Correct option indexes: supply= B, Jetton= C, liquidity= B, community/airdrop= C, non-mintable= B.
 const correctAnswers=[1,2,1,2,1];
-function nextQuestion(){if(selected<0)return;if(selected!==correctAnswers[idx]){if(!admin)saveState({...getState(),lockUntil:Date.now()+LOCK_MS,completed:false});alert(lang==="fa"?"پاسخ اشتباه است. دسترسی شما به مدت ۳۰ دقیقه قفل شد.":"Incorrect answer. Your mission is locked for 30 minutes.");$("quiz").classList.add("hidden");$("welcome").classList.remove("hidden");return;}answers.push(selected);if(idx<4){idx++;renderQ();return}showComplete()}
-function showComplete(){if(!admin)saveState({...getState(),completed:true,completedAt:Date.now(),reward:REWARD,lockUntil:0});$("quiz").classList.add("hidden");$("complete").classList.remove("hidden");$("sending").textContent=admin?(lang==="fa"?"حالت ادمین: تکمیل آزمایشی؛ امتیازی در ربات ثبت نمی‌شود.":"Admin test mode: completed. No points are credited in the bot."): (lang==="fa"?"مأموریت در این مرورگر تکمیل شد. ثبت ۳٬۰۰۰ امتیاز در ربات به اتصال جداگانه نیاز دارد؛ این نسخه فقط وضعیت تکمیل را محلی ذخیره می‌کند.":"Mission completed in this browser. Crediting 3,000 points in the bot requires a separate integration; this version stores completion locally only.");}
+function nextQuestion(){
+  if(selected<0)return;
+  if(selected!==correctAnswers[idx]){
+    sendToBot({type:"mexo_mystery",action:"wrong",run_id:runId,question:idx+1,answer:selected});
+    $("feedback").textContent=lang==="fa"?"پاسخ اشتباه به ربات ارسال شد؛ پنجره مأموریت بسته می‌شود.":"Incorrect answer sent to the bot. This mission will close.";
+    return;
+  }
+  answers.push(selected);
+  if(idx<4){idx++;renderQ();return;}
+  showComplete();
+}
+function showComplete(){
+  $("feedback").textContent=lang==="fa"?"در حال ارسال پاسخ‌ها برای بررسی و ثبت پاداش…":"Sending answers to the bot for verification and reward…";
+  sendToBot({type:"mexo_mystery",action:"complete",run_id:runId,answers:answers});
+}
 function quit(){if(tg)tg.close();else{$("quiz").classList.add("hidden");$("welcome").classList.remove("hidden")}}
 </script></body></html>
