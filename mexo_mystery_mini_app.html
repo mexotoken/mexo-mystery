@@ -76,17 +76,15 @@ function renderQ(){let q=T[lang].q[idx];$("stepLabel").textContent=`${T[lang].ch
 const correctAnswers=[1,2,1,2,1];
 function nextQuestion(){
   if(selected<0)return;
-  if(selected!==correctAnswers[idx]){
-    sendToBot({type:"mexo_mystery",action:"wrong",run_id:runId,question:idx+1,answer:selected});
-    $("feedback").textContent=lang==="fa"?"پاسخ اشتباه به ربات ارسال شد؛ پنجره مأموریت بسته می‌شود.":"Incorrect answer sent to the bot. This mission will close.";
-    return;
-  }
+  // Keep every selected answer inside the Mini App. Never send or close early.
   answers.push(selected);
   if(idx<4){idx++;renderQ();return;}
   showComplete();
 }
 function showComplete(){
-  $("feedback").textContent=lang==="fa"?"در حال ارسال پاسخ‌ها برای بررسی و ثبت پاداش…":"Sending answers to the bot for verification and reward…";
+  if(answers.length!==5)return;
+  $("feedback").textContent=lang==="fa"?"هر پنج پاسخ ثبت شد؛ در حال ارسال یک‌جای آن‌ها به ربات برای بررسی…":"All five answers are saved. Sending them together to the bot for verification…";
+  // Telegram closes the Mini App after sendData; the bot then checks all five answers.
   sendToBot({type:"mexo_mystery",action:"complete",run_id:runId,answers:answers});
 }
 function quit(){if(tg)tg.close();else{$("quiz").classList.add("hidden");$("welcome").classList.remove("hidden")}}
