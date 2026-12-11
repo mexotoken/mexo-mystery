@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MEXO MYSTERY - THE SECRET VAULT</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at top, #263b61 0%, #101a30 45%, #080d18 100%);
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 430px;
+    text-align: center;
+}
+
+.logo {
+    color: #e7bd60;
+    font-size: 15px;
+    font-weight: bold;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+}
+
+.vault-icon {
+    font-size: 75px;
+    margin: 12px 0;
+    filter: drop-shadow(0 0 15px rgba(231,189,96,0.35));
+}
+
+h1 {
+    color: #e7bd60;
+    font-size: 25px;
+    margin: 8px 0;
+}
+
+.subtitle {
+    color: #aebbd0;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(231,189,96,0.35);
+    border-radius: 18px;
+    padding: 22px 18px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+}
+
+.section-title {
+    color: #e7bd60;
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.description {
+    color: #d3dbea;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 18px;
+}
+
+.clues {
+    text-align: left;
+    direction: ltr;
+    background: rgba(0,0,0,0.2);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.clue {
+    color: #dce5f4;
+    font-size: 13px;
+    line-height: 1.8;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.clue:last-child {
+    border-bottom: none;
+}
+
+.clue-number {
+    color: #e7bd60;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 17px 10px;
+    border-radius: 12px;
+    border: 1px solid #b78e3d;
+    outline: none;
+    background: #101b2e;
+    color: #e7bd60;
+    font-size: 28px;
+    font-weight: bold;
+    text-align: center;
+    letter-spacing: 12px;
+    margin-bottom: 15px;
+}
+
+input::placeholder {
+    color: #62718a;
+    letter-spacing: 5px;
+    font-size: 17px;
+}
+
+button {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f1d17f, #b88932);
+    color: #111827;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.note {
+    color: #8494ad;
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 18px;
+}
+
+.status {
+    display: none;
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 15px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.status.error {
+    display: block;
+    background: rgba(190,55,55,0.15);
+    color: #ff9a9a;
+}
+
+.status.success {
+    display: block;
+    background: rgba(40,160,100,0.15);
+    color: #8de5b5;
+}
+
+.footer {
+    color: #65758f;
+    font-size: 10px;
+    margin-top: 25px;
+    letter-spacing: 2px;
+}
+
+[dir="rtl"] .clues {
+    text-align: right;
+    direction: rtl;
+}
+
+[dir="rtl"] input {
+    direction: ltr;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">MEXO ECOSYSTEM</div>
+
+    <div class="vault-icon">🔐</div>
+
+    <h1 id="title">THE SECRET VAULT</h1>
+
+    <div class="subtitle">MEXO MYSTERY — LEVEL 02</div>
+
+    <div class="card">
+
+        <div class="section-title" id="missionTitle">
+            YOUR MISSION
+        </div>
+
+        <div class="description" id="description">
+            Find the four-digit secret code using the clues below.
+        </div>
+
+        <div class="clues">
+
+            <div class="clue">
+                <span class="clue-number">01.</span>
+                <span id="clue1">The first digit is the number of sides of a square.</span>
+            </div>
+
+            <div class="clue">
+                <span class="clue-number">02.</span>
+                <span id="clue2">The second digit is twice the first digit.</span>
+            </div>
+
+            <div class="clue">
+                <span class="clue-number">03.</span>
+                <span id="clue3">The third digit is half the first digit.</span>
+            </div>
+
+            <div class="clue">
+                <span class="clue-number">04.</span>
+                <span id="clue4">The last digit is the number of sides of a hexagon.</span>
+            </div>
+
+        </div>
+
+        <div class="section-title" id="enterTitle">
+            ENTER THE FOUR-DIGIT CODE
+        </div>
+
+        <input
+            id="codeInput"
+            type="tel"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="0000"
+            autocomplete="off"
+        >
+
+        <button id="submitButton" onclick="submitCode()">
+            UNLOCK THE VAULT
+        </button>
+
+        <div id="status" class="status"></div>
+
+        <div class="note" id="attemptNote">
+            You have a maximum of five attempts.
+            Each submission is checked by the MEXO bot.
+            Reopen this Mini App after submitting an attempt.
+        </div>
+
+    </div>
+
+    <div class="footer">POWERED BY MEXO</div>
+
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+
+tg.ready();
+tg.expand();
+
+const translations = {
+
+    en: {
+        title: "THE SECRET VAULT",
+        mission: "YOUR MISSION",
+        description: "Find the four-digit secret code using the clues below.",
+        clue1: "The first digit is the number of sides of a square.",
+        clue2: "The second digit is twice the first digit.",
+        clue3: "The third digit is half the first digit.",
+        clue4: "The last digit is the number of sides of a hexagon.",
+        enter: "ENTER THE FOUR-DIGIT CODE",
+        button: "UNLOCK THE VAULT",
+        note: "You have a maximum of five attempts. Each submission is checked by the MEXO bot. Reopen this Mini App after submitting an attempt.",
+        invalid: "Please enter a valid four-digit code.",
+        sending: "Submitting your answer...",
+        success: "Answer submitted. The bot will verify your code.",
+        error: "Unable to submit. Please reopen the Mini App and try again."
+    },
+
+    fa: {
+        title: "خزانه اسرار",
+        mission: "ماموریت شما",
+        description: "با استفاده از سرنخ‌های زیر، رمز چهاررقمی خزانه را پیدا کنید.",
+        clue1: "رقم اول برابر با تعداد ضلع‌های یک مربع است.",
+        clue2: "رقم دوم دو برابر رقم اول است.",
+        clue3: "رقم سوم نصف رقم اول است.",
+        clue4: "رقم آخر برابر با تعداد ضلع‌های یک شش‌ضلعی است.",
+        enter: "رمز چهاررقمی را وارد کنید",
+        button: "باز کردن خزانه",
+        note: "حداکثر پنج فرصت دارید. هر پاسخ توسط ربات مکسو بررسی می‌شود. پس از ارسال هر پاسخ، مینی‌اپ را دوباره باز کنید.",
+        invalid: "لطفاً یک رمز چهاررقمی معتبر وارد کنید.",
+        sending: "در حال ارسال پاسخ...",
+        success: "پاسخ ارسال شد. ربات رمز شما را بررسی می‌کند.",
+        error: "ارسال پاسخ انجام نشد. مینی‌اپ را دوباره باز کنید و تلاش کنید."
+    },
+
+    ru: {
+        title: "СЕКРЕТНОЕ ХРАНИЛИЩЕ",
+        mission: "ВАША МИССИЯ",
+        description: "Найдите четырёхзначный секретный код, используя подсказки.",
+        clue1: "Первая цифра — количество сторон квадрата.",
+        clue2: "Вторая цифра в два раза больше первой.",
+        clue3: "Третья цифра в два раза меньше первой.",
+        clue4: "Последняя цифра — количество сторон шестиугольника.",
+        enter: "ВВЕДИТЕ ЧЕТЫРЁХЗНАЧНЫЙ КОД",
+        button: "ОТКРЫТЬ ХРАНИЛИЩЕ",
+        note: "У вас максимум пять попыток. Каждый ответ проверяется ботом MEXO. После отправки попытки откройте Mini App снова.",
+        invalid: "Введите корректный четырёхзначный код.",
+        sending: "Отправка ответа...",
+        success: "Ответ отправлен. Бот проверит ваш код.",
+        error: "Не удалось отправить ответ. Откройте Mini App снова и попробуйте ещё раз."
+    },
+
+    tr: {
+        title: "GİZLİ KASA",
+        mission: "GÖREVİNİZ",
+        description: "Aşağıdaki ipuçlarını kullanarak dört haneli gizli kodu bulun.",
+        clue1: "İlk rakam bir karenin kenar sayısıdır.",
+        clue2: "İkinci rakam ilk rakamın iki katıdır.",
+        clue3: "Üçüncü rakam ilk rakamın yarısıdır.",
+        clue4: "Son rakam bir altıgenin kenar sayısıdır.",
+        enter: "DÖRT HANELİ KODU GİRİN",
+        button: "KASAYI AÇ",
+        note: "En fazla beş deneme hakkınız var. Her cevap MEXO botu tarafından kontrol edilir. Bir deneme gönderdikten sonra Mini App'i yeniden açın.",
+        invalid: "Lütfen geçerli dört haneli bir kod girin.",
+        sending: "Cevap gönderiliyor...",
+        success: "Cevap gönderildi. Bot kodunuzu kontrol edecek.",
+        error: "Cevap gönderilemedi. Mini App'i yeniden açıp tekrar deneyin."
+    },
+
+    ar: {
+        title: "الخزنة السرية",
+        mission: "مهمتك",
+        description: "اكتشف الرمز السري المكوّن من أربعة أرقام باستخدام الأدلة التالية.",
+        clue1: "الرقم الأول هو عدد أضلاع المربع.",
+        clue2: "الرقم الثاني يساوي ضعف الرقم الأول.",
+        clue3: "الرقم الثالث يساوي نصف الرقم الأول.",
+        clue4: "الرقم الأخير هو عدد أضلاع الشكل السداسي.",
+        enter: "أدخل الرمز المكوّن من أربعة أرقام",
+        button: "افتح الخزنة",
+        note: "لديك خمس محاولات كحد أقصى. يتحقق بوت MEXO من كل إجابة. أعد فتح التطبيق المصغر بعد إرسال كل محاولة.",
+        invalid: "يرجى إدخال رمز صحيح مكوّن من أربعة أرقام.",
+        sending: "جارٍ إرسال الإجابة...",
+        success: "تم إرسال الإجابة. سيقوم البوت بالتحقق من الرمز.",
+        error: "تعذر إرسال الإجابة. أعد فتح التطبيق المصغر وحاول مرة أخرى."
+    },
+
+    zh: {
+        title: "秘密金库",
+        mission: "你的任务",
+        description: "根据以下线索找出四位数的秘密密码。",
+        clue1: "第一位数字是正方形的边数。",
+        clue2: "第二位数字是第一位数字的两倍。",
+        clue3: "第三位数字是第一位数字的一半。",
+        clue4: "最后一位数字是六边形的边数。",
+        enter: "输入四位数字密码",
+        button: "开启金库",
+        note: "您最多有五次尝试机会。每次答案都由 MEXO 机器人验证。提交一次后，请重新打开此小程序。",
+        invalid: "请输入有效的四位数字密码。",
+        sending: "正在提交答案...",
+        success: "答案已提交。机器人将验证您的密码。",
+        error: "提交失败。请重新打开小程序并重试。"
+    }
+};
+
+const params = new URLSearchParams(window.location.search);
+let lang = params.get("lang") || "en";
+
+if (!translations[lang]) {
+    lang = "en";
+}
+
+const t = translations[lang];
+
+document.documentElement.lang = lang;
+document.documentElement.dir =
+    (lang === "fa" || lang === "ar") ? "rtl" : "ltr";
+
+document.getElementById("title").textContent = t.title;
+document.getElementById("missionTitle").textContent = t.mission;
+document.getElementById("description").textContent = t.description;
+document.getElementById("clue1").textContent = t.clue1;
+document.getElementById("clue2").textContent = t.clue2;
+document.getElementById("clue3").textContent = t.clue3;
+document.getElementById("clue4").textContent = t.clue4;
+document.getElementById("enterTitle").textContent = t.enter;
+document.getElementById("submitButton").textContent = t.button;
+document.getElementById("attemptNote").textContent = t.note;
+
+const input = document.getElementById("codeInput");
+const button = document.getElementById("submitButton");
+const statusBox = document.getElementById("status");
+
+input.addEventListener("input", function() {
+    this.value = this.value.replace(/[^0-9]/g, "").slice(0, 4);
+});
+
+function showStatus(message, type) {
+    statusBox.textContent = message;
+    statusBox.className = "status " + type;
+}
+
+function createRunId() {
+    return Date.now().toString() + "_" +
+        Math.random().toString(36).substring(2, 12);
+}
+
+function submitCode() {
+
+    const code = input.value.trim();
+
+    if (!/^[0-9]{4}$/.test(code)) {
+        showStatus(t.invalid, "error");
+        return;
+    }
+
+    if (!tg || typeof tg.sendData !== "function") {
+        showStatus(t.error, "error");
+        return;
+    }
+
+    button.disabled = true;
+    input.disabled = true;
+
+    showStatus(t.sending, "success");
+
+    const payload = {
+        type: "mexo_l2",
+        action: code === "4826" ? "complete" : "wrong",
+        run_id: createRunId(),
+        code: code
+    };
+
+    try {
+        tg.sendData(JSON.stringify(payload));
+    } catch (e) {
+        button.disabled = false;
+        input.disabled = false;
+        showStatus(t.error, "error");
+    }
+}
+</script>
+
+</body>
+</html>
